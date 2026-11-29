@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindBrigde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav aria-label="Navigasi utama">
+      <a class="brand" href="#beranda">MindBrigde <span></span></a>
+      <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul class="menu" id="menu">
+        <li><a href="#beranda">Beranda</a></li>
+        <li><a href="#konseling">Konseling AI</a></li>
+        <li><a href="#booking">Booking Konselor</a></li>
+        <li><a href="#bantuan">Bantuan Darurat</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ MENU 1: BERANDA ============ -->
+  <section class="view" id="beranda">
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <h1>Ruang aman untuk bercerita, kapan saja.</h1>
+          <p>MindBrigde menemani kamu menata pikiran dan perasaan. Mau bercerita sekarang, atau bertemu langsung dengan konselor? Pilih yang paling nyaman buat kamu.</p>
+          <a class="btn" href="#konseling">Mulai konseling AI</a>
+          <a class="btn ghost" href="#booking">Booking konselor</a>
+        </div>
+        <div class="bubbles" aria-hidden="true">
+          <div class="b">Akhir-akhir ini aku gampang cemas.</div>
+          <div class="a">Terima kasih sudah mau cerita. Kecemasan itu terasa seperti apa buat kamu?</div>
+          <div class="b">Dada sesak dan susah tidur.</div>
+        </div>
+      </div>
+
+      <div class="grid choices">
+        <a class="card choice" href="#konseling">
+          <h3>Konseling AI</h3>
+          <p>Bercerita lewat chat dengan Teman Cerita. Tersedia kapan saja, tanpa perlu membuat janji.</p>
+        </a>
+        <a class="card choice" href="#booking">
+          <h3>Booking konselor</h3>
+          <p>Pilih jadwal untuk sesi dengan konselor. Permintaan bookingmu dikirim langsung lewat email.</p>
+        </a>
+      </div>
+
+      <div class="about">
+        <div>
+          <h2>Tentang layanan ini</h2>
+          <p class="lead" style="margin-bottom:12px">Teman Cerita adalah AI yang mendengarkan, membantu kamu merefleksikan perasaan, dan menawarkan langkah kecil yang bisa dicoba.</p>
+          <p style="color:var(--muted)">Ia tidak mendiagnosis dan tidak menggantikan tenaga profesional. Untuk kondisi yang berlangsung lama atau mengganggu aktivitas, booking sesi dengan konselor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MENU 2: KONSELING AI (chat) ============ -->
+  <section class="view" id="konseling" hidden>
+    <div class="wrap">
+      <h2>Konseling dengan AI</h2>
+      <p class="lead">Ceritakan apa yang kamu rasakan. Percakapan hanya tersimpan di perangkatmu selama halaman terbuka.</p>
+
+      <div class="chat">
+        <div class="chat-top">
+          <div>Teman Cerita <small>&nbsp;AI</small></div>
+          <button id="reset" type="button">Mulai ulang</button>
+        </div>
+        <div id="log" role="log" aria-live="polite"></div>
+        <div class="chips" id="chips">
+          <button type="button">Aku merasa cemas</button>
+          <button type="button">Aku kelelahan dengan kuliah/kerja</button>
+          <button type="button">Aku sedang sedih</button>
+          <button type="button">Aku sulit tidur</button>
+        </div>
+        <div class="composer">
+          <textarea id="input" rows="1" placeholder="Tulis ceritamu di sini…" aria-label="Pesan"></textarea>
+          <button class="btn" id="send" type="button">Kirim</button>
+        </div>
+      </div>
+      <p class="note">AI ini bukan pengganti psikolog atau psikiater. Jika kamu merasa dalam bahaya, buka menu <a href="#bantuan">Bantuan Darurat</a>.</p>
+
+      <h3 class="sub">Topik yang bisa kamu ceritakan</h3>
+      <div class="grid">
+        <div class="card"><h3>Kecemasan</h3><p>Khawatir berlebihan, panik, atau pikiran yang sulit berhenti.</p><button data-topic="Aku ingin bercerita tentang kecemasan yang kurasakan.">Bicarakan ini</button></div>
+        <div class="card"><h3>Stres &amp; kelelahan</h3><p>Tekanan kuliah, pekerjaan, atau tanggung jawab yang menumpuk.</p><button data-topic="Aku merasa stres dan kelelahan belakangan ini.">Bicarakan ini</button></div>
+        <div class="card"><h3>Hubungan</h3><p>Keluarga, pertemanan, pasangan, atau rasa kesepian.</p><button data-topic="Aku ingin bercerita tentang masalah hubunganku dengan orang terdekat.">Bicarakan ini</button></div>
+        <div class="card"><h3>Percaya diri</h3><p>Merasa tidak cukup baik atau terlalu keras pada diri sendiri.</p><button data-topic="Aku sering merasa tidak percaya diri dan terlalu keras pada diriku sendiri.">Bicarakan ini</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MENU 3: BOOKING KONSELOR (Gmail via n8n) ============ -->
+  <section class="view" id="booking" hidden>
+    <div class="wrap">
+      <h2>Booking konselor</h2>
+      <p class="lead">Isi formulir di bawah. Permintaan bookingmu dikirim ke konselor lewat email, lalu konselor menghubungimu untuk konfirmasi jadwal.</p>
+
+      <form id="bookingForm" class="booking">
+        <label>Nama
+          <input name="nama" type="text" required placeholder="Nama panggilanmu">
+        </label>
+        <label>Email atau WhatsApp (untuk konfirmasi)
+          <input name="kontak" type="text" required placeholder="nama@email.com / 08xxxxxxxxxx">
+        </label>
+        <label>Topik yang ingin dibahas
+          <select name="topik" required>
+            <option value="">Pilih topik</option>
+            <option>Kecemasan</option>
+            <option>Stres &amp; kelelahan</option>
+            <option>Hubungan</option>
+            <option>Percaya diri</option>
+            <option>Lainnya</option>
+          </select>
+        </label>
+        <label>Metode sesi
+          <select name="metode">
+            <option>Chat</option>
+            <option>Video call</option>
+            <option>Tatap muka</option>
+          </select>
+        </label>
+        <label>Tanggal
+          <input name="tanggal" type="date" required>
+        </label>
+        <label>Jam
+          <input name="jam" type="time" required>
+        </label>
+        <label class="full">Catatan untuk konselor (opsional)
+          <textarea name="catatan" rows="3" placeholder="Hal yang ingin kamu sampaikan sebelum sesi"></textarea>
+        </label>
+        <button class="btn" type="submit">Kirim booking</button>
+      </form>
+
+      <p class="note" id="bookingInfo" role="status" hidden></p>
+    </div>
+  </section>
+
+  <!-- ============ MENU 4: BANTUAN DARURAT ============ -->
+  <section class="view" id="bantuan" hidden>
+    <div class="wrap">
+      <div class="urgent">
+        <h3>Butuh bantuan segera?</h3>
+        <p>Jika kamu berpikir untuk menyakiti diri sendiri atau orang lain, hubungi layanan darurat atau orang yang kamu percaya sekarang juga. Di Indonesia kamu dapat menghubungi layanan kesehatan jiwa Kemenkes di <a href="tel:119">119 lalu tekan 8</a>, atau datang ke IGD rumah sakit terdekat. Kamu tidak harus menghadapinya sendirian.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer><div class="wrap">© <span id="year"></span> Konseling Bersama AI. Bukan pengganti layanan profesional.</div></footer>
+
+<script src="script.js"></script>
+</body>
+</html>
