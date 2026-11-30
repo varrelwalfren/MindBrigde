@@ -4,9 +4,9 @@ console.log("script.js jalan");
    BOOKING_URL -> workflow Booking
    AUTH_URL    -> workflow Auth (login/daftar/verify)
 ========================================================= */
-const CHAT_URL    = "https://comparing-transition-testing-endangered.trycloudflare.com/webhook/konseling";
-const BOOKING_URL = "https://comparing-transition-testing-endangered.trycloudflare.com/webhook/booking";
-const AUTH_URL    = "https://comparing-transition-testing-endangered.trycloudflare.com/webhook/auth";
+const CHAT_URL    = "https://los-accountability-phil-reason.trycloudflare.com/webhook/konseling";
+const BOOKING_URL = "https://los-accountability-phil-reason.trycloudflare.com/webhook/booking";
+const AUTH_URL    = "https://los-accountability-phil-reason.trycloudflare.com/webhook/auth";
 // true  = akun disimpan di browser (demo saja, TIDAK aman untuk produksi)
 // false = login lewat webhook n8n (AUTH_URL)
 const USE_LOCAL_AUTH = true;
