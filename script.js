@@ -4,10 +4,10 @@
    2. BOOKING_URL -> workflow Booking (Webhook -> Send an Email -> Respond to Webhook)
    Tempel Production URL masing-masing dari node Webhook di n8n.
 ========================================================= */
-const CHAT_URL    = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/konseling";
-const BOOKING_URL = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/booking";
+const CHAT_URL    = "https://comparing-transition-testing-endangered.trycloudflare.com/webhook/konseling";
+const BOOKING_URL = "https://comparing-transition-testing-endangered.trycloudflare.com/webhook/booking";
 
-const AUTH_URL = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/auth";
+const AUTH_URL = "https://comparing-transition-testing-endangered.trycloudflare.com/webhook/auth";
 // true  = akun disimpan di browser (untuk demo/uji coba, TIDAK aman untuk produksi)
 // false = login lewat webhook n8n (AUTH_URL)
 const USE_LOCAL_AUTH = true;
