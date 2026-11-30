@@ -5,7 +5,7 @@
    Tempel Production URL masing-masing dari node Webhook di n8n.
 ========================================================= */
 const CHAT_URL    = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/konseling";
-const BOOKING_URL = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/konselin";
+const BOOKING_URL = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/booking";
 /* ---------- Navigasi: satu menu = satu tampilan ---------- */
 const views = [...document.querySelectorAll(".view")];
 const links = [...document.querySelectorAll("#menu a")];
