@@ -6,6 +6,12 @@
 ========================================================= */
 const CHAT_URL    = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/konseling";
 const BOOKING_URL = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/booking";
+
+const AUTH_URL = "https://violin-ottawa-britney-attacked.trycloudflare.com/webhook/auth";
+// true  = akun disimpan di browser (untuk demo/uji coba, TIDAK aman untuk produksi)
+// false = login lewat webhook n8n (AUTH_URL)
+const USE_LOCAL_AUTH = true;
+
 /* ---------- Navigasi: satu menu = satu tampilan ---------- */
 const views = [...document.querySelectorAll(".view")];
 const links = [...document.querySelectorAll("#menu a")];
@@ -13,18 +19,126 @@ const menu = document.getElementById("menu");
 const burger = document.getElementById("burger");
 
 function showView(){
-  const id = (location.hash || "#beranda").slice(1);
-  const target = views.find(v => v.id === id) ? id : "beranda";
-  views.forEach(v => v.hidden = v.id !== target);
-  links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + target));
+  let id = (location.hash || "#beranda").slice(1);
+  if(!views.find(v => v.id === id)) id = "beranda";
+
+  // Halaman konseling wajib login
+  if(id === "konseling" && !getUser()){
+    sessionStorage.setItem("mb_next", "#konseling");
+    location.hash = "#masuk";
+    return;
+  }
+  // Sudah login, tidak perlu ke halaman masuk
+  if(id === "masuk" && getUser()){
+    location.hash = "#konseling";
+    return;
+  }
+
+  views.forEach(v => v.hidden = v.id !== id);
+  links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + id));
   menu.classList.remove("open");
   burger.setAttribute("aria-expanded", "false");
   window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", showView);
-burger.addEventListener("click", () => {
-  const open = menu.classList.toggle("open");
-  burger.setAttribute("aria-expanded", open);
+
+/* ---------- Login / Daftar ---------- */
+const authForm = document.getElementById("authForm");
+const authInfo = document.getElementById("authInfo");
+const authLink = document.getElementById("authLink");
+const authTitle = document.getElementById("authTitle");
+const authSubmit = document.getElementById("authSubmit");
+const namaWrap = document.getElementById("namaWrap");
+let authMode = "login";
+
+function getUser(){
+  try{ return JSON.parse(localStorage.getItem("mb_user")); }catch{ return null; }
+}
+function setUser(u){
+  if(u) localStorage.setItem("mb_user", JSON.stringify(u));
+  else localStorage.removeItem("mb_user");
+  renderAuthUI();
+}
+function renderAuthUI(){
+  const u = getUser();
+  authLink.textContent = u ? "Keluar (" + u.nama + ")" : "Masuk";
+  authLink.setAttribute("href", u ? "#beranda" : "#masuk");
+}
+
+async function sha256(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function authRequest(mode, {nama, email, password}){
+  if(USE_LOCAL_AUTH){
+    const users = JSON.parse(localStorage.getItem("mb_users") || "{}");
+    const hash = await sha256(password);
+    if(mode === "daftar"){
+      if(users[email]) throw new Error("Email sudah terdaftar. Silakan masuk.");
+      users[email] = { nama, hash };
+      localStorage.setItem("mb_users", JSON.stringify(users));
+      return { nama, email };
+    }
+    if(!users[email] || users[email].hash !== hash) throw new Error("Email atau kata sandi salah.");
+    return { nama: users[email].nama, email };
+  }
+  // Mode n8n: webhook menerima {action, nama, email, password}
+  // dan membalas {ok:true, nama, email, token} atau {ok:false, message}
+  const res = await fetch(AUTH_URL, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ action: mode, nama, email, password })
+  });
+  const data = await res.json();
+  const d = Array.isArray(data) ? data[0] : data;
+  if(!res.ok || !d.ok) throw new Error(d.message || "Gagal masuk.");
+  return { nama: d.nama, email: d.email, token: d.token };
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  authMode = t.dataset.mode;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
+  const daftar = authMode === "daftar";
+  namaWrap.hidden = !daftar;
+  authForm.nama.required = daftar;
+  authForm.password.autocomplete = daftar ? "new-password" : "current-password";
+  authTitle.textContent = daftar ? "Buat akun baru" : "Masuk untuk mulai konseling";
+  authSubmit.textContent = daftar ? "Daftar" : "Masuk";
+  authInfo.hidden = true;
+}));
+
+authForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  authInfo.hidden = false;
+  authInfo.className = "note";
+  authInfo.textContent = "Memproses…";
+  authSubmit.disabled = true;
+  try{
+    const user = await authRequest(authMode, {
+      nama: f.nama.value.trim(),
+      email: f.email.value.trim().toLowerCase(),
+      password: f.password.value
+    });
+    setUser(user);
+    f.reset();
+    authInfo.hidden = true;
+    const next = sessionStorage.getItem("mb_next") || "#konseling";
+    sessionStorage.removeItem("mb_next");
+    startChat();                 // sapa pengguna dengan sesi baru
+    location.hash = next;
+  }catch(err){
+    authInfo.className = "note err";
+    authInfo.textContent = err.message || "Terjadi kesalahan, coba lagi.";
+  }
+  authSubmit.disabled = false;
+});
+
+authLink.addEventListener("click", e => {
+  if(getUser()){            // klik "Keluar"
+    setUser(null);
+    startChat();
+  }
 });
 
 /* ---------- Konseling AI (chat) ---------- */
@@ -52,14 +166,15 @@ function startChat(){
   history = [];
   sessionId = "sesi-" + Math.random().toString(36).slice(2, 10);
   chips.style.display = "flex";
-  addMsg(GREETING, "bot");
+  const u = getUser();
+  addMsg(u ? "Halo " + u.nama + ", " + GREETING.charAt(5).toLowerCase() + GREETING.slice(6) : GREETING, "bot");
 }
 
 async function askAI(message){
   const res = await fetch(CHAT_URL, {
     method: "POST",
     headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({ sessionId, message, history })
+    body: JSON.stringify({ sessionId, message, history, user: getUser()?.email, token: getUser()?.token })
   });
   if(!res.ok) throw new Error("Status " + res.status);
   const data = await res.json();
@@ -138,5 +253,6 @@ document.getElementById("bookingForm").addEventListener("submit", async e => {
 
 /* ---------- Mulai ---------- */
 document.getElementById("year").textContent = new Date().getFullYear();
+renderAuthUI();
 startChat();
 showView();
