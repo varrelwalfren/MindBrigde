@@ -4,8 +4,8 @@
    2. BOOKING_URL -> workflow Booking (Webhook -> Send an Email -> Respond to Webhook)
    Tempel Production URL masing-masing dari node Webhook di n8n.
 ========================================================= */
-const CHAT_URL    = "https://spread-sale-dogs-rouge.trycloudflare.com/webhook/konseling";
-const BOOKING_URL = "https://spread-sale-dogs-rouge.trycloudflare.com/webhook/booking";
+const CHAT_URL    = " https://lobby-season-disk-alloy.trycloudflare.com";
+const BOOKING_URL = " https://lobby-season-disk-alloy.trycloudflare.com";
 
 /* ---------- Navigasi: satu menu = satu tampilan ---------- */
 const views = [...document.querySelectorAll(".view")];
