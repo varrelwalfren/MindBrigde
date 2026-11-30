@@ -18,7 +18,7 @@
       <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
       <ul class="menu" id="menu">
         <li><a href="#beranda">Beranda</a></li>
-        <li><a href="#konseling">Konseling AI</a></li>
+        <li><a href="#konseling">Konselings AI</a></li>
         <li><a href="#booking">Booking Konselor</a></li>
         <li><a href="#bantuan">Bantuan Darurat</a></li>
       </ul>
@@ -27,6 +27,34 @@
 </header>
 
 <main>
+
+  <!-- ============ MENU: MASUK / DAFTAR ============ -->
+<section class="view" id="masuk" hidden>
+  <div class="wrap">
+    <div class="auth">
+      <div class="tabs">
+        <button type="button" class="tab active" data-mode="login">Masuk</button>
+        <button type="button" class="tab" data-mode="daftar">Daftar</button>
+      </div>
+      <h2 id="authTitle">Masuk untuk mulai konseling</h2>
+      <p class="lead">Akun dibutuhkan agar sesi konselingmu tetap terjaga dan hanya bisa diakses olehmu.</p>
+
+      <form id="authForm" class="authform">
+        <label id="namaWrap" hidden>Nama
+          <input name="nama" type="text" placeholder="Nama panggilanmu" autocomplete="nickname">
+        </label>
+        <label>Email
+          <input name="email" type="email" required placeholder="nama@email.com" autocomplete="email">
+        </label>
+        <label>Kata sandi
+          <input name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" autocomplete="current-password">
+        </label>
+        <button class="btn" type="submit" id="authSubmit">Masuk</button>
+      </form>
+      <p class="note" id="authInfo" role="status" hidden></p>
+    </div>
+  </div>
+</section>
 
   <!-- ============ MENU 1: BERANDA ============ -->
   <section class="view" id="beranda">
